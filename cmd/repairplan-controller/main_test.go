@@ -26,6 +26,7 @@ func TestItSaysWhichServerItWaitsFor(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	defer out.Close() // Windows can't delete an open file
 	defer func(old *os.File) { os.Stdout = old }(os.Stdout)
 	os.Stdout = out
 

@@ -10,9 +10,15 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
+# Every job gets a new virtual machine that is deleted afterwards. None has
+# Docker or root.
 jobs:
-  test:
-    runs-on: ubuntu-26.04
+  # Cheap, and first: a typo should not start eight machines.
+  lint:
+    # Only for a change of the owner: these are the owner's own computers. The
+    # rule that counts is outside the repository, see CONTRIBUTING.md.
+    if: ${{ github.actor == github.repository_owner && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    runs-on: [self-hosted, Linux, ARM64, gui, gui-ubuntu]
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -23,41 +29,69 @@ jobs:
       - run: go mod tidy -diff
       - run: go vet -tags lab ./... && GOOS=js GOARCH=wasm go vet ./web
       - run: go fix -tags lab -diff ./...
-      - run: go test -race ./...
       - run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 -tags lab ./...
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+      - run: hack/tools.sh shellcheck zizmor && echo "$PWD/.tools" >> "$GITHUB_PATH"
       - run: shellcheck hack/*.sh web/*.sh
+      - run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.12
+      - run: zizmor --offline .github
+
+  test:
+    needs: lint
+    name: test ${{ matrix.name }}
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: ubuntu, race: -race, machine: [self-hosted, Linux, ARM64, gui, gui-ubuntu]}
+          - {name: fedora, race: -race, machine: [self-hosted, Linux, ARM64, gui, gui-fedora]}
+          - {name: windows, race: "", machine: [self-hosted, Windows, ARM64, gui, gui-windows-11]}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: {go-version-file: go.mod, check-latest: true, cache-dependency-path: go.sum}
+      - run: go test ${{ matrix.race }} ./...
 
   # A real Prometheus must give the history that the test data describes.
   prometheus:
-    runs-on: ubuntu-26.04
+    needs: lint
+    runs-on: [self-hosted, Linux, ARM64, gui, gui-ubuntu]
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with: {go-version-file: go.mod, check-latest: true, cache-dependency-path: go.sum}
+      - run: hack/tools.sh prometheus && echo "$PWD/.tools" >> "$GITHUB_PATH"
       - run: hack/prometheus.sh
 
   # 1000 simulated nodes: Kubernetes must do what the plan says.
   kwok:
-    runs-on: ubuntu-26.04
+    needs: lint
+    runs-on: [self-hosted, Linux, ARM64, gui, gui-ubuntu]
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with: {go-version-file: go.mod, check-latest: true, cache-dependency-path: go.sum}
-      - run: go install sigs.k8s.io/kwok/cmd/{kwok,kwokctl}@v0.8.0
+      - run: go install sigs.k8s.io/kwok/cmd/{kwok,kwokctl}@v0.8.0 && go env GOPATH | sed 's|$|/bin|' >> "$GITHUB_PATH"
+      - run: hack/tools.sh kubectl && echo "$PWD/.tools" >> "$GITHUB_PATH"
       - run: hack/lab.sh up
       - run: go test -tags lab ./internal/lab -v -timeout 20m
 
-  # The real image on real kubelets, with the NetworkPolicy enforced.
+  # The real image on real kubelets, with the NetworkPolicy enforced. Podman
+  # runs the nodes without root.
   e2e:
+    needs: lint
     name: e2e ${{ matrix.kubernetes }}
-    runs-on: ubuntu-26.04
-    timeout-minutes: 20
+    runs-on: [self-hosted, Linux, ARM64, gui, gui-fedora]
+    timeout-minutes: 25
     strategy:
+      fail-fast: false
       matrix:
         include: # images built for kind v0.33.0, see its release notes
           - kubernetes: v1.37.0
@@ -69,64 +103,54 @@ jobs:
         with: {persist-credentials: false}
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with: {go-version-file: go.mod, check-latest: true, cache-dependency-path: go.sum}
-      - uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
-        with:
-          version: v0.33.0
-          cluster_name: kind
-          config: hack/kind.yaml
-          node_image: kindest/node:${{ matrix.kubernetes }}@${{ matrix.digest }}
-      - run: |
-          image=$(go run github.com/google/ko@v0.19.2 build ./cmd/repairplan-controller)
-          hack/e2e.sh "$image"
+      - run: go install sigs.k8s.io/kind@v0.33.0 && go env GOPATH | sed 's|$|/bin|' >> "$GITHUB_PATH"
+      - run: hack/tools.sh kubectl && echo "$PWD/.tools" >> "$GITHUB_PATH"
+      - run: hack/kind.sh "docker.io/kindest/node:${KUBERNETES}@${DIGEST}"
         env:
-          KO_DOCKER_REPO: kind.local
+          KIND_EXPERIMENTAL_PROVIDER: podman
+          KUBERNETES: ${{ matrix.kubernetes }}
+          DIGEST: ${{ matrix.digest }}
 
   terraform:
-    name: terraform ${{ matrix.version }}
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    strategy:
-      matrix:
-        version: [1.9.8, 1.17.3]
+    needs: lint
+    runs-on: [self-hosted, Linux, ARM64, gui, gui-ubuntu]
+    timeout-minutes: 15
     defaults:
       run: {working-directory: deploy/terraform}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {persist-credentials: false}
+      # The oldest supported version and the newest one, of both programs.
       - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
-        with: {terraform_version: "${{ matrix.version }}"}
-      - run: terraform fmt -check -recursive
-      - run: terraform init
-      - run: terraform validate
-      - run: terraform test
-
-  opentofu:
-    name: opentofu ${{ matrix.version }}
-    runs-on: ubuntu-26.04
-    timeout-minutes: 10
-    strategy:
-      matrix:
-        version: [1.9.4, 1.13.13]
-    defaults:
-      run: {working-directory: deploy/terraform}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: {persist-credentials: false}
+        with: {terraform_version: 1.9.8, terraform_wrapper: false}
+      - run: terraform version && terraform fmt -check -recursive && terraform init && terraform validate && terraform test
+      - run: rm -rf .terraform .terraform.lock.hcl
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with: {terraform_version: 1.17.3, terraform_wrapper: false}
+      - run: terraform version && terraform fmt -check -recursive && terraform init && terraform validate && terraform test
+      - run: rm -rf .terraform .terraform.lock.hcl
       - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
-        with: {tofu_version: "${{ matrix.version }}"}
-      - run: tofu fmt -check -recursive
-      - run: tofu init
-      - run: tofu validate
-      - run: tofu test
+        with: {tofu_version: 1.9.4, tofu_wrapper: false}
+      - run: tofu version && tofu fmt -check -recursive && tofu init && tofu validate && tofu test
+      - run: rm -rf .terraform .terraform.lock.hcl
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with: {tofu_version: 1.13.13, tofu_wrapper: false}
+      - run: tofu version && tofu fmt -check -recursive && tofu init && tofu validate && tofu test
+      - run: rm -rf .terraform .terraform.lock.hcl
 
   # Everything a release does, except publishing.
   release-dry-run:
-    runs-on: ubuntu-26.04
-    timeout-minutes: 15
+    needs: lint
+    runs-on: [self-hosted, Linux, ARM64, gui, gui-ubuntu]
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: {fetch-depth: 0, persist-credentials: false}
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
-        with: {go-version-file: go.mod, check-latest: true, cache-dependency-path: go.sum}
+        with: {go-version-file: go.mod, check-latest: true, cache: false}
       - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
-        with: {version: v2.20.6, args: release --snapshot --clean}
+        with: {version: v2.20.6, args: release --snapshot --clean --skip=ko}
+      # GoReleaser needs Docker to build an image without pushing it, ko doesn't.
+      - run: go run github.com/google/ko@v0.19.2 build ./cmd/repairplan-controller --push=false --platform=linux/amd64,linux/arm64
+        env:
+          KO_DOCKER_REPO: ghcr.io/trukhinyuri/repairplan-controller

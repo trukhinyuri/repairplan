@@ -1,0 +1,3 @@
+# The names of the virtual machines that run the jobs.
+self-hosted-runner:
+  labels: [gui, gui-ubuntu, gui-fedora, gui-windows-11, gui-macos, gui-omarchy, gui-ubuntu-rosetta]
