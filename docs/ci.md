@@ -18,7 +18,7 @@ GitHub [advises against this](https://docs.github.com/en/actions/reference/secur
 - **The decision isn't made in the repository.** A pull request can change the workflow file, so a condition in that file protects nothing. A small service on each computer asks GitHub who started a run, from which file, and whose code it is. Only a run that I started, with code from this repository, gets a machine.
 - **A run from a fork is refused**, even if I approve it by mistake. If one still slips in between the last check and the start, its machine is destroyed as soon as the service sees it.
 - **One job, one machine.** Each job starts in a clean virtual machine that is registered with GitHub for this job only. Afterwards its disk is thrown away. On the Mac, the machine goes back to a clean snapshot.
-- **The job has no root and no way into my network.** The machine's firewall lets it reach the internet and itself. Each start checks that.
+- **The job has no root and no way into my network.** The machine's firewall lets it reach the internet and itself. No job starts unless that rule is in place. On Linux the start also tries the way to my network, once as the job's user and once under a number that a container of the job would have, and the firewall has to refuse both.
 - **The machine gets no GitHub sign-in**, only the short-lived token of its job. That token can only read, except in the release and in the deployment of the page.
 
 The price is that a pull request from a fork has no checks at first. I read it, push it to a branch here and open a pull request from that branch, and the checks run there.
