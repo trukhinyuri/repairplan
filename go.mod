@@ -4,7 +4,7 @@ go 1.27
 
 require (
 	github.com/prometheus/client_golang v1.25.0
-	go.yaml.in/yaml/v3 v3.0.5
+	go.yaml.in/yaml/v3 v3.0.6
 	k8s.io/api v0.36.8
 	k8s.io/apimachinery v0.36.8
 	k8s.io/client-go v0.36.8
