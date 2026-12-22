@@ -1,0 +1,153 @@
+# The controller only logs until you add -apply to its arguments.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: repairplan
+  labels:
+    pod-security.kubernetes.io/enforce: restricted
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: repairplan
+  namespace: repairplan
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRole
+metadata:
+  name: repairplan
+rules:
+  - apiGroups: [""]
+    resources: [nodes]
+    verbs: [list, watch, patch]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: ClusterRoleBinding
+metadata:
+  name: repairplan
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: ClusterRole
+  name: repairplan
+subjects:
+  - kind: ServiceAccount
+    name: repairplan
+    namespace: repairplan
+---
+# It may create the breaker, but not delete it: only a person resets it.
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: repairplan
+  namespace: repairplan
+rules:
+  - apiGroups: [""]
+    resources: [configmaps]
+    verbs: [create]
+  - apiGroups: [""]
+    resources: [configmaps]
+    resourceNames: [repairplan-breaker]
+    verbs: [get]
+  - apiGroups: [""]
+    resources: [configmaps]
+    resourceNames: [repairplan-history]
+    verbs: [get, update]
+  - apiGroups: [coordination.k8s.io]
+    resources: [leases]
+    verbs: [create]
+  - apiGroups: [coordination.k8s.io]
+    resources: [leases]
+    resourceNames: [repairplan]
+    verbs: [get, update]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: repairplan
+  namespace: repairplan
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: repairplan
+subjects:
+  - kind: ServiceAccount
+    name: repairplan
+    namespace: repairplan
+---
+# Anybody may read the metrics. The controller itself needs only DNS and the
+# API server. Put the address of your API server here to make the rule tighter. If it
+# listens on another port, add that port, see: kubectl get endpointslices -n default
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: repairplan
+  namespace: repairplan
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - ports:
+        - {port: 8080, protocol: TCP}
+  egress:
+    - ports:
+        - {port: 53, protocol: UDP}
+        - {port: 53, protocol: TCP}
+        - {port: 443, protocol: TCP}
+        - {port: 6443, protocol: TCP}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: repairplan-policy
+  namespace: repairplan
+data:
+  policy.yaml: |
+    name: start-here
+    rules:
+      - {name: kubelet-is-silent, check: Ready=Unknown, for: 10m, repair: 1h}
+      - {name: kubelet-is-sick, check: Ready=False, for: 10m, repair: 1h}
+    limits:
+      # At most this many nodes may be bad or in repair. If more are, the cause
+      # is probably not the nodes.
+      - {max: 2, count: unhealthy, healthyFor: 10m}
+    breaker: {max: 5, window: 24h}
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: repairplan
+  namespace: repairplan
+spec:
+  replicas: 2 # with -apply one works and one waits
+  selector:
+    matchLabels: {app: repairplan}
+  template:
+    metadata:
+      labels: {app: repairplan}
+      annotations: {prometheus.io/scrape: "true", prometheus.io/port: "8080"}
+    spec:
+      serviceAccountName: repairplan
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 65532
+        seccompProfile: {type: RuntimeDefault}
+      containers:
+        - name: controller
+          image: ghcr.io/trukhinyuri/repairplan-controller:latest
+          args: [-policy=/etc/repairplan/policy.yaml]
+          ports:
+            - {name: metrics, containerPort: 8080}
+          readinessProbe:
+            httpGet: {path: /metrics, port: metrics}
+          resources:
+            requests: {cpu: 50m, memory: 128Mi}
+            limits: {memory: 1Gi} # enough for 5000 nodes
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities: {drop: [ALL]}
+          volumeMounts:
+            - {name: policy, mountPath: /etc/repairplan, readOnly: true}
+      volumes:
+        - name: policy
+          configMap: {name: repairplan-policy}
