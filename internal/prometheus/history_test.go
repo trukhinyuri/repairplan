@@ -5,6 +5,7 @@ import (
 	"cmp"
 	"flag"
 	"fmt"
+	"io"
 	"math/rand/v2"
 	"net/http"
 	"net/http/httptest"
@@ -224,6 +225,42 @@ func TestAnswersThatMustFail(t *testing.T) {
 			t.Errorf("%s: error %v, want %q", name, err, c.want)
 		}
 		server.Close()
+	}
+}
+
+func TestClosedIdleConnection(t *testing.T) {
+	requests := 0
+	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if key, ok := r.Header["Idempotency-Key"]; ok {
+			t.Errorf("sent an empty key: %q", key)
+		}
+		if requests++; requests == 2 {
+			// What the client sees when its question crosses the end of the connection.
+			conn, _, err := w.(http.Hijacker).Hijack()
+			if err != nil {
+				t.Error(err)
+				return
+			}
+			conn.Close()
+			return
+		}
+		if r.FormValue("query") != "up" {
+			t.Errorf("request %d lost its query", requests)
+		}
+		io.WriteString(w, `{"status":"success","data":{"result":[]}}`)
+	}))
+	defer server.Close()
+	client, err := NewClient(server.URL, http.Header{}, "")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for range 2 {
+		if _, err := client.queryRange("up", 0, 60, 60); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if requests != 3 {
+		t.Errorf("%d requests, want 3", requests)
 	}
 }
 

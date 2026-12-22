@@ -39,6 +39,9 @@ func NewClient(address string, header http.Header, authorization string) (*Clien
 		header.Set("Authorization", authorization)
 	}
 	header.Set("Content-Type", "application/x-www-form-urlencoded")
+	// A query changes nothing, so it can be sent again when the server or a proxy
+	// has just closed the idle connection. Without a value the key isn't sent.
+	header["Idempotency-Key"] = nil
 	return &Client{url: u.JoinPath("api/v1/query_range"), header: header, http: &http.Client{
 		Timeout: 5 * time.Minute,
 		// It would take the headers along, and a POST can lose its body.
