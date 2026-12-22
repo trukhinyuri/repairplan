@@ -1,0 +1,6 @@
+name: wait-then-repair
+rules:
+  - name: gone
+    check: MachineGone
+    for: 5m
+    repair: 4h

@@ -1,0 +1,10 @@
+limits.fleet.max  REPAIRS  NOT NEEDED  MOST IN REPAIR  LONGEST WAIT  STILL WAITING  NODE-HOURS LOST  RESULT
+1%                10       7           10              52m11s        0              21               FAIL
+5%                49       46          49              48m12s        0              60               FAIL
+10%               98       95          98              44m4s         0              109              FAIL
+20%               200      197         200             34m2s         0              210              FAIL
+30%               300      297         300             24m3s         0              310              FAIL
+50%               403      400         403             0s            0              412              FAIL
+
+Notes
+  Rules not tested, because their check never fails in this history: gpu-memory

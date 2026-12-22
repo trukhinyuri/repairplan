@@ -1,0 +1,23 @@
+# Safe, but broken nodes stand in a long line.
+name: one-at-a-time
+rules:
+  - name: gpu-lost
+    check: GpuXid79
+    for: 1m
+    repair: 4h
+  - name: gpu-memory
+    check: GpuMemoryErrors
+    for: 5m
+    repair: 4h
+  - name: unreachable
+    check: Ready=Unknown
+    for: 5m
+    repair: 1h
+
+limits:
+  - max: 1
+
+expect:
+  maxOut: 5%
+  maxNotNeeded: 5
+  maxWait: 4h

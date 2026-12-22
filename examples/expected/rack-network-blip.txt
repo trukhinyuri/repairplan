@@ -1,0 +1,9 @@
+POLICY          REPAIRS  NOT NEEDED  MOST IN REPAIR  LONGEST WAIT  STILL WAITING  NODE-HOURS LOST  BREAKER  RESULT
+no-limits       42       39          42              0s            0              51               -        FAIL
+twenty-percent  42       39          42              0s            0              51               -        FAIL
+one-at-a-time   3        0           1               7h58m         0              24               -        FAIL
+five-nodes      5        2           5               9m18s         0              14               -        PASS
+per-rack        3        0           3               18m19s        0              13               ok       PASS
+
+Notes
+  Rules not tested, because their check never fails in this history: gpu-memory

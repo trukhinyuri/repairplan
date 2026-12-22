@@ -1,0 +1,16 @@
+# A Medik8s policy, as printed by "kubectl get nodehealthcheck workers -o yaml".
+# repairplan reads it without changes.
+apiVersion: remediation.medik8s.io/v1alpha1
+kind: NodeHealthCheck
+metadata:
+  name: workers
+spec:
+  minHealthy: 51%
+  selector:
+    matchExpressions:
+      - {key: node-role.kubernetes.io/control-plane, operator: DoesNotExist}
+  unhealthyConditions:
+    - {type: Ready, status: "False", duration: 5m}
+    - {type: Ready, status: Unknown, duration: 5m}
+    - {type: GpuXid79, status: "True", duration: 1m}
+    - {type: GpuMemoryErrors, status: "True", duration: 5m}

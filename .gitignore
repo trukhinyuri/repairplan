@@ -1,0 +1,11 @@
+/.lab/
+/dist/
+/install.yaml
+/repairplan
+/repairplan-controller
+/site/
+*.out
+*.test
+*.tfstate*
+.terraform/
+.terraform.lock.hcl

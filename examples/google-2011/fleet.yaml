@@ -1,0 +1,4 @@
+# Every machine that the trace mentions.
+groups:
+  - name: m
+    count: 12583

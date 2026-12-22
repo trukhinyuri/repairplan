@@ -1,0 +1,27 @@
+# A start for a cluster in a cloud. The labels are the usual ones, so it works
+# without changes. On your own hardware, replace the zone with a rack label.
+name: cloud
+rules:
+  - name: unreachable
+    check: Ready=Unknown
+    for: 5m
+    repair: 1h
+  - name: kubelet-is-sick
+    check: Ready=False
+    for: 10m
+    repair: 1h
+
+limits:
+  - label: topology.kubernetes.io/zone
+    max: 2
+    count: unhealthy
+    healthyFor: 10m
+
+breaker:
+  max: 5
+  window: 1h
+  resetAfter: 1h
+
+expect:
+  maxNotNeeded: 5
+  maxWait: 4h

@@ -1,0 +1,32 @@
+# Many bad nodes in one rack are rarely the fault of the nodes.
+name: per-rack
+rules:
+  - name: gpu-lost
+    check: GpuXid79
+    for: 1m
+    repair: 4h
+  - name: gpu-memory
+    check: GpuMemoryErrors
+    for: 5m
+    repair: 4h
+  - name: unreachable
+    check: Ready=Unknown
+    for: 5m
+    repair: 1h
+
+limits:
+  - label: rack
+    max: 2
+    count: unhealthy # a rack that fails as a whole blocks its own repair ...
+    healthyFor: 10m  # ... until it has been healthy for a while
+  - max: 3% # of all nodes
+    count: unhealthy
+breaker: # the last line of defence, a person must look when it trips
+  max: 1%
+  window: 10m
+  resetAfter: 1h
+
+expect:
+  maxOut: 5%
+  maxNotNeeded: 5
+  maxWait: 4h

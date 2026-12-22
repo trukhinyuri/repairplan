@@ -1,0 +1,20 @@
+Policy "twenty-percent" on 1000 nodes, 2026-03-02 00:00:00 to 2026-03-03 00:00:00 UTC
+
+  Repairs           42, 39 of them not needed
+  Most in repair    42 of 1000 nodes at 2026-03-02 10:05:19
+  Node-hours lost   51: 51 in repair and 0 sick
+  Longest wait      0s
+  Still waiting     0 nodes
+
+First 5 repairs
+  2026-03-02 10:03:00  gpu-0904  GpuXid79
+  2026-03-02 10:04:00  gpu-0046  GpuXid79
+  2026-03-02 10:05:00  gpu-0055  Ready=Unknown  not needed: the node was healthy
+  2026-03-02 10:05:00  gpu-0072  Ready=Unknown  not needed: the node was healthy
+  2026-03-02 10:05:00  gpu-0513  GpuXid79
+
+Notes
+  Rules not tested, because their check never fails in this history: gpu-memory
+
+FAIL
+  repairs that were not needed: 39, allowed 5

@@ -1,0 +1,12 @@
+rules.gone.for  REPAIRS  NOT NEEDED  MOST IN REPAIR  NODE-HOURS LOST
+5m              6620     5252        190             27022
+10m             5509     4128        186             23109
+20m             3007     1611        182             13890
+35m             2677     1283        182             13285
+1h              2576     1200        181             13977
+2h              2176     880         81              14981
+4h              1426     390         25              15769
+8h              1036     174         22              19378
+
+Notes
+  The history does not say which nodes were really broken. A repair counts as not needed if the node was back before the repair would have finished. That includes nodes that people repaired at the time, so the real number can be lower, and the best waiting time shorter.

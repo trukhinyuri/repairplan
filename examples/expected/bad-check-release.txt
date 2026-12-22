@@ -1,0 +1,9 @@
+POLICY          REPAIRS  NOT NEEDED  MOST IN REPAIR  LONGEST WAIT  STILL WAITING  NODE-HOURS LOST  BREAKER  RESULT
+no-limits       304      300         304             0s            0              1216             -        FAIL
+twenty-percent  153      149         153             19m           0              612              -        FAIL
+one-at-a-time   4        1           1               13h4m         1              50               -        FAIL
+five-nodes      4        0           4               34m           0              17               -        PASS
+per-rack        4        0           4               44m           0              18               ok       PASS
+
+Notes
+  Rules not tested, because their check never fails in this history: unreachable

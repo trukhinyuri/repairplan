@@ -1,0 +1,8 @@
+# 1000 GPU nodes: 20 in a rack, 100 on one power feed, 250 in a training job.
+groups:
+  - name: gpu
+    count: 1000
+    every:
+      rack: 20
+      power: 100
+      job: 250
