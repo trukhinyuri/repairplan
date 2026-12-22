@@ -1,0 +1,58 @@
+{
+  "policy": "one-at-a-time",
+  "nodes": 1000,
+  "from": "2026-03-02T00:00:00Z",
+  "to": "2026-03-03T00:00:00Z",
+  "events": 83,
+  "removals": [
+    {
+      "time": "2026-03-02T10:03:00Z",
+      "node": "gpu-0904",
+      "rule": "gpu-lost",
+      "check": "GpuXid79",
+      "waited_seconds": 0,
+      "node_broken": true
+    },
+    {
+      "time": "2026-03-02T14:03:00Z",
+      "node": "gpu-0046",
+      "rule": "gpu-lost",
+      "check": "GpuXid79",
+      "waited_seconds": 14340,
+      "node_broken": true
+    },
+    {
+      "time": "2026-03-02T18:03:00Z",
+      "node": "gpu-0513",
+      "rule": "gpu-lost",
+      "check": "GpuXid79",
+      "waited_seconds": 28680,
+      "node_broken": true
+    }
+  ],
+  "not_needed": 0,
+  "waiting": [],
+  "lost_seconds": 86400,
+  "sick_seconds": 43200,
+  "in_repair_seconds": 43200,
+  "fleet_peak": {
+    "out": 1,
+    "size": 1000,
+    "time": "2026-03-02T10:03:00Z"
+  },
+  "label_peaks": [],
+  "held": {
+    "fleet limit": 41
+  },
+  "longest_wait_seconds": 28680,
+  "breaker_trips": [],
+  "unmatched_checks": [],
+  "warnings": [
+    "Rules not tested, because their check never fails in this history: gpu-memory"
+  ],
+  "verdict": "fail",
+  "failures": [
+    "longest wait for a repair: 7h58m, allowed 4h"
+  ],
+  "policy_sha256": "2413d01d389c7501a246183406e488a71b0ed74c86764f0fc75999dfc6dbd782"
+}

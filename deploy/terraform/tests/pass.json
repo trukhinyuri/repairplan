@@ -1,0 +1,65 @@
+{
+  "policy": "per-rack",
+  "nodes": 1000,
+  "from": "2026-03-02T00:00:00Z",
+  "to": "2026-03-03T00:00:00Z",
+  "events": 83,
+  "removals": [
+    {
+      "time": "2026-03-02T10:12:04Z",
+      "node": "gpu-0904",
+      "rule": "gpu-lost",
+      "check": "GpuXid79",
+      "waited_seconds": 544,
+      "node_broken": true
+    },
+    {
+      "time": "2026-03-02T10:12:04Z",
+      "node": "gpu-0513",
+      "rule": "gpu-lost",
+      "check": "GpuXid79",
+      "waited_seconds": 424,
+      "node_broken": true
+    },
+    {
+      "time": "2026-03-02T10:22:19Z",
+      "node": "gpu-0046",
+      "rule": "gpu-lost",
+      "check": "GpuXid79",
+      "waited_seconds": 1099,
+      "node_broken": true
+    }
+  ],
+  "not_needed": 0,
+  "waiting": [],
+  "lost_seconds": 45447,
+  "sick_seconds": 2247,
+  "in_repair_seconds": 43200,
+  "fleet_peak": {
+    "out": 3,
+    "size": 1000,
+    "time": "2026-03-02T10:22:19Z"
+  },
+  "label_peaks": [
+    {
+      "label": "rack",
+      "group": "gpu-rack-46",
+      "out": 1,
+      "size": 20,
+      "time": "2026-03-02T10:12:04Z"
+    }
+  ],
+  "held": {
+    "fleet limit": 2,
+    "rack limit": 40
+  },
+  "longest_wait_seconds": 1099,
+  "breaker_trips": [],
+  "unmatched_checks": [],
+  "warnings": [
+    "Rules not tested, because their check never fails in this history: gpu-memory"
+  ],
+  "verdict": "pass",
+  "failures": [],
+  "policy_sha256": "ea72736c4c14ac82a2f8630e25adcf5961c0bec1c35dcaeafe94f8888493e25b"
+}
