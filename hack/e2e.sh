@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Breaks both workers of a test cluster and checks what the controller does.
-#   kind create cluster --config hack/kind.yaml
-#   hack/e2e.sh "$(KO_DOCKER_REPO=kind.local ko build ./cmd/repairplan-controller)"
+# hack/kind.sh makes the cluster and the image.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 image=${1:?usage: hack/e2e.sh IMAGE}

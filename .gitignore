@@ -9,3 +9,4 @@
 *.tfstate*
 .terraform/
 .terraform.lock.hcl
+/.tools/

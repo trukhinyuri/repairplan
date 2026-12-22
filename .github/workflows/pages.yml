@@ -10,8 +10,8 @@ concurrency:
 
 jobs:
   build:
-    if: ${{ !github.event.repository.private }}
-    runs-on: ubuntu-26.04
+    if: ${{ github.actor == github.repository_owner }}
+    runs-on: [self-hosted, Linux, ARM64, gui, gui-ubuntu]
     timeout-minutes: 10
     permissions:
       contents: read
@@ -26,7 +26,7 @@ jobs:
 
   deploy:
     needs: build
-    runs-on: ubuntu-26.04
+    runs-on: [self-hosted, Linux, ARM64, gui, gui-ubuntu]
     timeout-minutes: 10
     permissions:
       pages: write

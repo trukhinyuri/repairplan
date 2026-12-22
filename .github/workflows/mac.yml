@@ -1,0 +1,37 @@
+name: mac
+# The machines that only the Mac has. It isn't always on, so these jobs may wait
+# for it and don't hold up ci. A release needs both.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # Only for a change of the owner: these are the owner's own computers. The
+    # rule that counts is outside the repository, see CONTRIBUTING.md.
+    if: ${{ github.actor == github.repository_owner && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository) }}
+    name: test ${{ matrix.name }}
+    runs-on: ${{ matrix.machine }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {name: macos, race: -race, arch: arm64, machine: [self-hosted, macOS, ARM64, gui, gui-macos]}
+          # Rosetta runs the x86-64 tests on this one.
+          - {name: linux-amd64, race: "", arch: amd64, machine: [self-hosted, Linux, ARM64, gui, gui-ubuntu-rosetta]}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: {go-version-file: go.mod, check-latest: true, cache-dependency-path: go.sum}
+      - run: go test ${{ matrix.race }} ./...
+        env:
+          GOARCH: ${{ matrix.arch }}

@@ -137,7 +137,7 @@ repairplan sweep -fleet nodes.json -history history.jsonl -policy policy.yaml \
 
 The repository also has a small Kubernetes [controller](docs/controller.md) that makes its decisions with the same code. It only logs until you add `-apply`. After that it cordons nodes and adds annotations that say why. It doesn't drain, restart or replace anything. To stop all repairs, create one ConfigMap.
 
-CI checks that the controller decides like the replay. It plays the example failures in fast-forward on a real API server with 1,000 simulated nodes ([KWOK](https://kwok.sigs.k8s.io)), and the controller has to cordon the same nodes at the same simulated time. No real nodes or GPUs are involved.
+CI checks that the controller decides like the replay. It plays the example failures in fast-forward on a real API server with 1,000 simulated nodes ([KWOK](https://kwok.sigs.k8s.io)), and the controller has to cordon the same nodes at the same simulated time. No real nodes or GPUs are involved. [How it's built and tested](docs/ci.md).
 
 The [Terraform module](deploy/terraform) lets the controller cordon nodes only with a policy that passed its replay, and refuses a report that was made for another version of the policy.
 
