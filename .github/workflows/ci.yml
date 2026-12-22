@@ -1,0 +1,131 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  test:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: {go-version-file: go.mod, check-latest: true, cache-dependency-path: go.sum}
+      - run: test -z "$(gofmt -l . | tee /dev/stderr)"
+      - run: go mod tidy -diff
+      - run: go vet -tags lab ./... && GOOS=js GOARCH=wasm go vet ./web
+      - run: go fix -tags lab -diff ./...
+      - run: go test -race ./...
+      - run: go run honnef.co/go/tools/cmd/staticcheck@v0.8.2 -tags lab ./...
+      - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
+      - run: shellcheck hack/*.sh web/*.sh
+
+  # A real Prometheus must give the history that the test data describes.
+  prometheus:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: {go-version-file: go.mod, check-latest: true, cache-dependency-path: go.sum}
+      - run: hack/prometheus.sh
+
+  # 1000 simulated nodes: Kubernetes must do what the plan says.
+  kwok:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: {go-version-file: go.mod, check-latest: true, cache-dependency-path: go.sum}
+      - run: go install sigs.k8s.io/kwok/cmd/{kwok,kwokctl}@v0.8.0
+      - run: hack/lab.sh up
+      - run: go test -tags lab ./internal/lab -v -timeout 20m
+
+  # The real image on real kubelets, with the NetworkPolicy enforced.
+  e2e:
+    name: e2e ${{ matrix.kubernetes }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    strategy:
+      matrix:
+        include: # images built for kind v0.33.0, see its release notes
+          - kubernetes: v1.37.0
+            digest: sha256:a1ed56cfb0e7b93589bdf97c8cd566405a265939e3620fc4f5de89adff580ae5
+          - kubernetes: v1.35.8
+            digest: sha256:07b2536e30b803ed61d1677a79df6115f798ce64c80f9e22f6ed45afd09323c0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: {go-version-file: go.mod, check-latest: true, cache-dependency-path: go.sum}
+      - uses: helm/kind-action@ea822c7bf1874f08e5a491df991c228edffc3376 # v1.15.2
+        with:
+          version: v0.33.0
+          cluster_name: kind
+          config: hack/kind.yaml
+          node_image: kindest/node:${{ matrix.kubernetes }}@${{ matrix.digest }}
+      - run: |
+          image=$(go run github.com/google/ko@v0.19.2 build ./cmd/repairplan-controller)
+          hack/e2e.sh "$image"
+        env:
+          KO_DOCKER_REPO: kind.local
+
+  terraform:
+    name: terraform ${{ matrix.version }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        version: [1.9.8, 1.17.3]
+    defaults:
+      run: {working-directory: deploy/terraform}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: hashicorp/setup-terraform@dfe3c3f87815947d99a8997f908cb6525fc44e9e # v4.0.1
+        with: {terraform_version: "${{ matrix.version }}"}
+      - run: terraform fmt -check -recursive
+      - run: terraform init
+      - run: terraform validate
+      - run: terraform test
+
+  opentofu:
+    name: opentofu ${{ matrix.version }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        version: [1.9.4, 1.13.13]
+    defaults:
+      run: {working-directory: deploy/terraform}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {persist-credentials: false}
+      - uses: opentofu/setup-opentofu@a1320f892987e89d278cc92dc5adc984fb93aca4 # v2.0.2
+        with: {tofu_version: "${{ matrix.version }}"}
+      - run: tofu fmt -check -recursive
+      - run: tofu init
+      - run: tofu validate
+      - run: tofu test
+
+  # Everything a release does, except publishing.
+  release-dry-run:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with: {fetch-depth: 0, persist-credentials: false}
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with: {go-version-file: go.mod, check-latest: true, cache-dependency-path: go.sum}
+      - uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with: {version: v2.20.6, args: release --snapshot --clean}
