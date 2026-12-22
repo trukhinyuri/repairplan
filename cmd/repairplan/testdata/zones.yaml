@@ -1,0 +1,3 @@
+groups:
+  - {name: a, count: 40, labels: {topology.kubernetes.io/zone: a}}
+  - {name: b, count: 30, labels: {topology.kubernetes.io/zone: b}}

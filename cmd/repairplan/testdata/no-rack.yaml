@@ -1,0 +1,1 @@
+groups: [{name: gpu, count: 1000}]

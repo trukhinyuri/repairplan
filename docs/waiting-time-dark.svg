@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 450" font-family="system-ui, -apple-system, 'Segoe UI', sans-serif" role="img" aria-labelledby="t d">
+<title id="t">How long should a machine be gone before you repair it?</title>
+<desc id="d">Node-hours lost by waiting time if a repair takes 4 hours. 5 minutes: 27,022. 35 min: 13,285, the lowest.</desc>
+<rect width="880" height="450" fill="#0d1117"/>
+<text x="64" y="34" font-size="20" font-weight="600" fill="#efefef">How long should a machine be gone before you repair it?</text>
+<text x="64.0" y="58.0" font-size="14" fill="#9c9c9c" text-anchor="start" stroke="#0d1117" stroke-width="5" paint-order="stroke">Node-hours lost by waiting time. 29 days of a real Google cluster with 12,583 machines. A repair takes 4 hours.</text>
+<rect x="64.0" y="74" width="12" height="12" rx="3" fill="#e76624"/>
+<text x="82.0" y="84.5" font-size="13" fill="#9c9c9c" text-anchor="start" stroke="#0d1117" stroke-width="5" paint-order="stroke">sick, waiting for a repair</text>
+<rect x="274.0" y="74" width="12" height="12" rx="3" fill="#338ced"/>
+<text x="292.0" y="84.5" font-size="13" fill="#9c9c9c" text-anchor="start" stroke="#0d1117" stroke-width="5" paint-order="stroke">in repair</text>
+<line x1="64" x2="856" y1="386.0" y2="386.0" stroke="#474f5b"/>
+<text x="54.0" y="390.0" font-size="12" fill="#9c9c9c" text-anchor="end" stroke="#0d1117" stroke-width="5" paint-order="stroke">0</text>
+<line x1="64" x2="856" y1="317.5" y2="317.5" stroke="#262c36"/>
+<text x="54.0" y="321.5" font-size="12" fill="#9c9c9c" text-anchor="end" stroke="#0d1117" stroke-width="5" paint-order="stroke">10K</text>
+<line x1="64" x2="856" y1="249.0" y2="249.0" stroke="#262c36"/>
+<text x="54.0" y="253.0" font-size="12" fill="#9c9c9c" text-anchor="end" stroke="#0d1117" stroke-width="5" paint-order="stroke">20K</text>
+<line x1="64" x2="856" y1="180.5" y2="180.5" stroke="#262c36"/>
+<text x="54.0" y="184.5" font-size="12" fill="#9c9c9c" text-anchor="end" stroke="#0d1117" stroke-width="5" paint-order="stroke">30K</text>
+<line x1="64" x2="856" y1="112.0" y2="112.0" stroke="#262c36"/>
+<text x="54.0" y="116.0" font-size="12" fill="#9c9c9c" text-anchor="end" stroke="#0d1117" stroke-width="5" paint-order="stroke">40K</text>
+<text x="64.0" y="406.0" font-size="12" fill="#9c9c9c" text-anchor="middle" stroke="#0d1117" stroke-width="5" paint-order="stroke">2 min</text>
+<text x="196.4" y="406.0" font-size="12" fill="#9c9c9c" text-anchor="middle" stroke="#0d1117" stroke-width="5" paint-order="stroke">5 min</text>
+<text x="296.6" y="406.0" font-size="12" fill="#9c9c9c" text-anchor="middle" stroke="#0d1117" stroke-width="5" paint-order="stroke">10 min</text>
+<text x="396.7" y="406.0" font-size="12" fill="#9c9c9c" text-anchor="middle" stroke="#0d1117" stroke-width="5" paint-order="stroke">20 min</text>
+<text x="455.3" y="406.0" font-size="12" fill="#9c9c9c" text-anchor="middle" stroke="#0d1117" stroke-width="5" paint-order="stroke">30 min</text>
+<text x="555.5" y="406.0" font-size="12" fill="#9c9c9c" text-anchor="middle" stroke="#0d1117" stroke-width="5" paint-order="stroke">1 h</text>
+<text x="655.7" y="406.0" font-size="12" fill="#9c9c9c" text-anchor="middle" stroke="#0d1117" stroke-width="5" paint-order="stroke">2 h</text>
+<text x="755.8" y="406.0" font-size="12" fill="#9c9c9c" text-anchor="middle" stroke="#0d1117" stroke-width="5" paint-order="stroke">4 h</text>
+<text x="856.0" y="406.0" font-size="12" fill="#9c9c9c" text-anchor="middle" stroke="#0d1117" stroke-width="5" paint-order="stroke">8 h</text>
+<text x="460.0" y="432.0" font-size="13" fill="#9c9c9c" text-anchor="middle" stroke="#0d1117" stroke-width="5" paint-order="stroke">how long a machine must be gone before its repair starts (rule setting “for”)</text>
+<path d="M64.0,189.8 L122.6,193.9 L164.2,197.8 L196.4,200.9 L222.8,205.9 L245.0,217.9 L264.3,222.0 L296.6,227.7 L322.9,233.9 L345.2,239.3 L364.5,248.6 L381.5,290.0 L396.7,290.9 L429.0,292.7 L455.3,293.6 L477.6,295.0 L496.9,294.5 L529.2,292.4 L555.5,290.3 L597.1,286.2 L629.3,283.6 L655.7,283.4 L687.9,278.6 L714.3,277.7 L755.8,278.0 L788.1,269.2 L814.4,262.2 L856.0,253.3 L856.0,357.6 L814.4,350.5 L788.1,348.2 L755.8,347.0 L714.3,336.5 L687.9,330.5 L655.7,326.5 L629.3,320.8 L597.1,317.4 L555.5,315.6 L529.2,314.7 L496.9,313.7 L477.6,312.8 L455.3,309.8 L429.0,307.3 L396.7,303.7 L381.5,302.1 L364.5,259.8 L345.2,249.4 L322.9,242.8 L296.6,235.3 L264.3,228.3 L245.0,223.4 L222.8,210.8 L196.4,205.0 L164.2,201.2 L122.6,196.4 L64.0,191.5 Z" fill="#e76624" fill-opacity="0.28"/>
+<path d="M64.0,386.0 L64.0,191.5 L122.6,196.4 L164.2,201.2 L196.4,205.0 L222.8,210.8 L245.0,223.4 L264.3,228.3 L296.6,235.3 L322.9,242.8 L345.2,249.4 L364.5,259.8 L381.5,302.1 L396.7,303.7 L429.0,307.3 L455.3,309.8 L477.6,312.8 L496.9,313.7 L529.2,314.7 L555.5,315.6 L597.1,317.4 L629.3,320.8 L655.7,326.5 L687.9,330.5 L714.3,336.5 L755.8,347.0 L788.1,348.2 L814.4,350.5 L856.0,357.6 L856.0,386.0 Z" fill="#338ced" fill-opacity="0.28"/>
+<path d="M64.0,191.5 L122.6,196.4 L164.2,201.2 L196.4,205.0 L222.8,210.8 L245.0,223.4 L264.3,228.3 L296.6,235.3 L322.9,242.8 L345.2,249.4 L364.5,259.8 L381.5,302.1 L396.7,303.7 L429.0,307.3 L455.3,309.8 L477.6,312.8 L496.9,313.7 L529.2,314.7 L555.5,315.6 L597.1,317.4 L629.3,320.8 L655.7,326.5 L687.9,330.5 L714.3,336.5 L755.8,347.0 L788.1,348.2 L814.4,350.5 L856.0,357.6" fill="none" stroke="#338ced" stroke-width="2" stroke-linejoin="round"/>
+<path d="M64.0,189.8 L122.6,193.9 L164.2,197.8 L196.4,200.9 L222.8,205.9 L245.0,217.9 L264.3,222.0 L296.6,227.7 L322.9,233.9 L345.2,239.3 L364.5,248.6 L381.5,290.0 L396.7,290.9 L429.0,292.7 L455.3,293.6 L477.6,295.0 L496.9,294.5 L529.2,292.4 L555.5,290.3 L597.1,286.2 L629.3,283.6 L655.7,283.4 L687.9,278.6 L714.3,277.7 L755.8,278.0 L788.1,269.2 L814.4,262.2 L856.0,253.3" fill="none" stroke="#efefef" stroke-width="2.5" stroke-linejoin="round"/>
+<circle cx="196.4" cy="200.9" r="5.5" fill="#efefef" stroke="#0d1117" stroke-width="2"/>
+<text x="204.4" y="166.9" font-size="15" font-weight="600" fill="#efefef" text-anchor="start" stroke="#0d1117" stroke-width="5" paint-order="stroke">5 min: 27,022</text>
+<text x="204.4" y="184.9" font-size="13" fill="#9c9c9c" text-anchor="start" stroke="#0d1117" stroke-width="5" paint-order="stroke">most machines were back before the repair would have finished</text>
+<circle cx="477.6" cy="295.0" r="5.5" fill="#efefef" stroke="#0d1117" stroke-width="2"/>
+<text x="477.6" y="261.0" font-size="15" font-weight="600" fill="#efefef" text-anchor="middle" stroke="#0d1117" stroke-width="5" paint-order="stroke">35 min: 13,285</text>
+<text x="477.6" y="279.0" font-size="13" fill="#9c9c9c" text-anchor="middle" stroke="#0d1117" stroke-width="5" paint-order="stroke">the lowest</text>
+<circle cx="856.0" cy="253.3" r="5.5" fill="#efefef" stroke="#0d1117" stroke-width="2"/>
+<text x="856.0" y="219.3" font-size="15" font-weight="600" fill="#efefef" text-anchor="end" stroke="#0d1117" stroke-width="5" paint-order="stroke">8 h: 19,378</text>
+<text x="856.0" y="237.3" font-size="13" fill="#9c9c9c" text-anchor="end" stroke="#0d1117" stroke-width="5" paint-order="stroke">broken machines wait too long</text>
+</svg>
