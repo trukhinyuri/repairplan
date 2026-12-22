@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>repairplan - try a repair policy on past failures</title>
+<meta name="description" content="Move the sliders and see what automatic node repair would have done to a real cluster. Runs in your browser.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>repairplan</h1>
+  <p>What would automatic repair have done to these servers? Pick a history, move the sliders and see.</p>
+  <a href="https://github.com/trukhinyuri/repairplan">Source and docs</a>
+</header>
+
+<nav id="cases" aria-label="Histories"></nav>
+<p id="about"></p>
+
+<form id="own" hidden>
+  <label>Your nodes <input type="file" id="fleet" accept=".json,.yaml,.yml"></label>
+  <label>Their health events <input type="file" id="history" accept=".jsonl,.gz"></label>
+  <div id="outage" hidden>
+    No events yet? Then see what happens when the biggest
+    <select id="outage-label" aria-label="Label"></select> loses the network for
+    <select id="outage-minutes" aria-label="Duration">
+      <option value="5">5 minutes</option><option value="15" selected>15 minutes</option><option value="60">1 hour</option><option value="240">4 hours</option>
+    </select>
+  </div>
+  <p>Your files stay in this browser tab. <a href="https://github.com/trukhinyuri/repairplan#use-it-on-your-cluster">How to get them</a></p>
+</form>
+
+<p id="error" role="alert" hidden></p>
+
+<p id="loading" role="status" hidden>Loading ...</p>
+
+<main id="main" hidden>
+  <section id="policy" aria-label="Policy">
+    <div id="start" hidden>
+      <label for="start-from">Start from</label>
+      <select id="start-from">
+        <option value="no-limits">no limits</option>
+        <option value="twenty-percent">stop at 20% of all nodes</option>
+        <option value="one-at-a-time">one node at a time</option>
+        <option value="five-nodes">five bad nodes at most</option>
+        <option value="per-rack">limits per rack and a breaker</option>
+      </select>
+    </div>
+    <div id="sliders"></div>
+    <label class="heading" for="text">policy.yaml</label>
+    <textarea id="text" spellcheck="false" rows="18"></textarea>
+    <button id="copy" type="button">Copy</button>
+  </section>
+
+  <section id="result" aria-label="What would have happened">
+    <dl id="tiles"></dl>
+    <div id="verdict"></div>
+    <figure>
+      <figcaption>
+        <b>Nodes in repair or sick</b>
+        <span class="legend"><i class="repair"></i>in repair</span>
+        <span class="legend"><i class="sick"></i>sick, still in service</span>
+      </figcaption>
+      <div id="timeline"></div>
+    </figure>
+    <figure>
+      <figcaption>
+        <b id="cost-title"></b>
+        <span class="legend"><i class="repair"></i>in repair</span>
+        <span class="legend"><i class="sick"></i>sick, still in service</span>
+      </figcaption>
+      <div id="cost"></div>
+      <details><summary>As a table</summary><table id="cost-table"></table></details>
+    </figure>
+    <details><summary id="repairs-title"></summary><table id="repairs"></table></details>
+    <ul id="notes"></ul>
+  </section>
+</main>
+<div id="tooltip" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>
