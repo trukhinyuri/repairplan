@@ -7,8 +7,8 @@ Everything runs on my own two computers, an ARM64 Linux machine and a Mac. Only 
 | Ubuntu | formatting, `go vet`, staticcheck, govulncheck, shellcheck, actionlint, zizmor, and the tests with the race detector |
 | Ubuntu | a real Prometheus, a real API server with 1,000 simulated nodes, Terraform and OpenTofu in the oldest and the newest supported version, a dry run of the release |
 | Fedora | the tests, and the image, built from the same commit, in [kind](https://kind.sigs.k8s.io) clusters with two versions of Kubernetes |
-| Windows 11 | the tests |
-| macOS and Omarchy, on the Mac | the tests |
+| Omarchy and Windows 11 | the tests |
+| macOS, on the Mac | the tests |
 | Ubuntu with Rosetta, on the Mac | the tests as x86-64 programs |
 
 ## Self-hosted runners and a public repository
