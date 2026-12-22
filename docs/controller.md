@@ -4,6 +4,8 @@
 
 It's small on purpose. Its job is to show that a cluster behaves the way the replay says. If you already use Medik8s, keep it and use `repairplan` to choose its limits. The same goes for the disruption budget of Karpenter v1.15 and later. Its other limit, 20% of a node pool, is fixed.
 
+So far it has only run in tests: on 1,000 simulated nodes and on small [kind](https://kind.sigs.k8s.io) clusters. It hasn't been used on real GPU servers. Let it log for a while and compare that with your own decisions before you add `-apply`.
+
 ## Install
 
 ```bash
